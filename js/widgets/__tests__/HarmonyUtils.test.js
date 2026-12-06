@@ -933,4 +933,23 @@ describe("HarmonyUtils.romanNumeral", () => {
             expect(res2.roman).toBe("I");
         });
     });
+
+    describe("Localization", () => {
+        afterEach(() => {
+            global._.mockImplementation(str => str);
+        });
+
+        it("does not translate the joining word with the In scale's name", () => {
+            // "in" is also the msgid of the Japanese In scale, which ja translates as 陰音階.
+            global._.mockImplementation(str => (str === "in" ? "陰音階" : str));
+            const res = HarmonyUtils.romanNumeral("G", "major", "C major", "G");
+            expect(res.formatted).toBe("V in C major");
+        });
+
+        it("translates the chord and key as one phrase", () => {
+            global._.mockImplementation(str => (str === "%s in %s" ? "%s en %s" : str));
+            const res = HarmonyUtils.romanNumeral("C", "major", "C major", "E");
+            expect(res.formatted).toBe("I⁶ (1st inversion) en C major");
+        });
+    });
 });
