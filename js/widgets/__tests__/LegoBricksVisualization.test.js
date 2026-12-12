@@ -53,6 +53,7 @@ describe("LegoBricksVisualization", () => {
 
     beforeEach(() => {
         global.platformColor = {};
+        global._ = text => text;
         widget = new LegoWidget();
         widget.gridOverlay = document.createElement("div");
         widget.gridOverlay.getBoundingClientRect = () => ({ width: 400 });
@@ -64,6 +65,7 @@ describe("LegoBricksVisualization", () => {
 
     afterEach(() => {
         delete global.platformColor;
+        delete global._;
         delete ctx.strokeRect;
         delete ctx.fillText;
         jest.restoreAllMocks();
@@ -180,6 +182,19 @@ describe("LegoBricksVisualization", () => {
             widget.colorData = [{ note: "C4", label: "Do (4)", colorSegments: [] }];
             widget._generateColorVisualization();
             expect(ctx.fillText).toHaveBeenCalledWith("No colors were detected", 150, 25);
+        });
+
+        test("translates its canvas text", () => {
+            global._ = text => `[${text}]`;
+            widget.colorData = [{ note: "C4", label: "Do (4)", colorSegments: [] }];
+            widget._generateColorVisualization();
+            const texts = ctx.fillText.mock.calls.map(call => call[0]);
+            expect(texts).toEqual(
+                expect.arrayContaining([
+                    "[No colors were detected]",
+                    "[Color Detection Visualization]"
+                ])
+            );
         });
 
         test("does nothing without scan data", () => {

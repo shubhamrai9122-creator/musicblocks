@@ -225,6 +225,14 @@ describe("LegoBricksLayout", () => {
             expect(widget.imagePlaceholder.textContent).toBe("Click upload button to add an image");
         });
 
+        test("translates the image placeholder", () => {
+            global._ = text => `[${text}]`;
+            widget.createMainContainer();
+            expect(widget.imagePlaceholder.textContent).toBe(
+                "[Click upload button to add an image]"
+            );
+        });
+
         test("adds a hidden image picker that hands the file to the upload handler", () => {
             widget._handleImageUpload = jest.fn();
             expect(document.body.contains(widget._fileInput)).toBe(true);
@@ -249,6 +257,16 @@ describe("LegoBricksLayout", () => {
             expect(widget.zoomControls.textContent.match(/\|/g)).toHaveLength(3);
             expect(widget.instrumentButton.textContent).toBe("Electronic synth");
             expect(widget.backgroundColorDisplay.textContent).toBe("green");
+        });
+
+        test("translates its labels and the eye dropper tooltip", () => {
+            global._ = text => `[${text}]`;
+            widget.createZoomControls();
+            const text = widget.zoomControls.textContent;
+            ["Instrument:", "Zoom:", "Column Spacing:", "Eye Dropper:", "Background:"].forEach(
+                label => expect(text).toContain(`[${label}]`)
+            );
+            expect(widget.eyeDropperButton.title).toBe("[Click to activate eye dropper mode]");
         });
 
         test("the zoom buttons step the slider and stay inside its range", () => {
